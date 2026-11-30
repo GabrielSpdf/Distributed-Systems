@@ -52,7 +52,7 @@ Sequência de um pedido:
 5. Usuário abre o checkout em nova aba; Mock envia a decisão ao webhook de Pagamento.
 6. Pagamento publica aprovação ou recusa. Aprovação permite despacho pela Entrega.
 7. O Gateway consome os resultados, atualiza o banco e publica a mudança de status em `pedidoAtualizado` após o commit.
-8. Recusa ou expiração leva ao cancelamento e à compensação do estoque.
+8. Uma recusa de pagamento leva ao estado `PAGAMENTO_RECUSADO`. Se o checkout expirar, o pedido passa para `CANCELADO`. Nos dois casos, o Gateway publica `pedido.excluido` para liberar o estoque reservado.
 
 As mensagens são publicadas em exchanges usando routing keys; o RabbitMQ
 encaminha cada evento às filas com bindings compatíveis.
@@ -539,7 +539,7 @@ de `entrar` e `sair`, pelo cabeçalho `Set-Cookie`.
 
 Para testar a subscription de pedidos:
 
-1. Faça login, abra **Meus pedidos** e procure `/graphql` em **Network → WS**. Confira o status `101 Switching Protocols`, a mensagem `connection_ack` e a operação `OrderUpdates`.
+1. Faça login, abra **Meus pedidos** e procure `/graphql` em **Network → Socket** (chamado **WS** em algumas versões do Chrome). Confira o status `101 Switching Protocols`, a mensagem `connection_ack` e a operação `OrderUpdates`.
 2. Crie um pedido e acompanhe o pagamento pelo Mock. Confira as mensagens `next` em `payload.data.pedidoAtualizado` e compare `orderId` e `status` com a tela.
 3. Reinicie o Gateway com o frontend aberto. Confira uma nova conexão WebSocket e uma nova query `pedidos` após a reconexão.
 

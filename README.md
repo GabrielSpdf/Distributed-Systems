@@ -4,8 +4,8 @@ Repositório dos trabalhos desenvolvidos na disciplina de Sistemas Distribuídos
 da Universidade Tecnológica Federal do Paraná (UTFPR).
 
 Os projetos mostram a evolução de um e-commerce orientado a eventos:
-da aplicação em terminal com RabbitMQ para uma aplicação web com REST,
-SSE, persistência transacional e integrações externas.
+da aplicação em terminal com RabbitMQ à aplicação web com REST e SSE,
+seguida da migração para GraphQL e WebSocket.
 
 ## Projetos
 
@@ -13,6 +13,7 @@ SSE, persistência transacional e integrações externas.
 |---|---|---|---|
 | 01 | RabbitMQ E-commerce | Go, RabbitMQ, AMQP, RSA-PSS e JSON | [README do Trabalho 01](assessment01/RabbitMQ_Ecommerce/README.md) |
 | 02 | Event Market - E-commerce Web | React, TypeScript, Go, REST, SSE, RabbitMQ, PostgreSQL e Resend | [README do Trabalho 02](assessment02/RabbitMQ_Ecommerce/README.md) |
+| 03 | Event Market - GraphQL | React, TypeScript, Go, GraphQL, WebSocket, RabbitMQ e PostgreSQL | [README do Trabalho 03](assessment03/RabbitMQ_Ecommerce/README.md) |
 
 ## Trabalho 01 - RabbitMQ E-commerce
 
@@ -46,18 +47,28 @@ API Gateway, atualização de pedidos em tempo real e integrações externas.
 O Trabalho 02 não substitui os arquivos do Trabalho 01. Cada pasta mantém
 seus próprios comandos, contratos e instruções de execução.
 
+## Trabalho 03 - Event Market com GraphQL
+
+- O frontend usa `/graphql` para consultar produtos, criar pedidos e gerenciar interesses em promoções por categoria.
+- O Gateway consulta o catálogo do MS Estoque via GraphQL.
+- GraphQL Subscriptions via WebSocket notificam mudanças de estado dos pedidos e novas promoções por categorias de interesse.
+- O MS Promoções consome eventos de interesse e publica promoções no RabbitMQ. O Gateway entrega as notificações ao frontend. A integração com o Resend foi removida.
+- O RabbitMQ continua sendo o broker dos eventos assíncronos. O Mock de Pagamento continua usando REST e webhook.
+
+[Arquitetura, configuração e execução do Trabalho 03](assessment03/RabbitMQ_Ecommerce/README.md).
+
 ## Evolução entre os trabalhos
 
-| Aspecto | Trabalho 01 | Trabalho 02 |
-|---|---|---|
-| Interface | Terminal | Aplicação web React/TypeScript |
-| Entrada de pedidos | Principal com menu | API Gateway REST |
-| Atualizações ao usuário | Terminal | SSE autenticado e interface atualizada |
-| Persistência do fluxo principal | JSON local | PostgreSQL |
-| Pagamento | Simulação no serviço | Mock externo com checkout e webhook |
-| Promoções | Consumidores por categoria | Preferências e envio pela API Resend |
-| Assinaturas | Fluxo de pedidos | Pedidos, interesses e ofertas do fluxo atual |
-| Recuperação e repetição | Simulação inicial | Outboxes, inbox, confirmações e idempotência |
+| Aspecto | Trabalho 01 | Trabalho 02 | Trabalho 03 |
+|---|---|---|---|
+| Interface | Terminal | Aplicação web React/TypeScript | Aplicação web React/TypeScript |
+| Entrada de pedidos | Principal com menu | API Gateway REST | Mutation GraphQL |
+| Atualizações ao usuário | Terminal | SSE autenticado e interface atualizada | GraphQL Subscriptions via WebSocket |
+| Persistência do fluxo principal | JSON local | PostgreSQL | PostgreSQL |
+| Pagamento | Simulação no serviço | Mock externo com checkout e webhook | Mock externo com REST e webhook |
+| Promoções | Consumidores por categoria | Preferências e envio pela API Resend | Eventos RabbitMQ e notificações por categoria via GraphQL |
+| Assinaturas | Fluxo de pedidos | Pedidos, interesses e ofertas do fluxo atual | Eventos assinados no RabbitMQ |
+| Recuperação e repetição | Simulação inicial | Outboxes, inbox, confirmações e idempotência | Outboxes, inbox, confirmações e idempotência |
 
 ## Estrutura do repositório
 
@@ -83,6 +94,16 @@ Distributed-Systems/
 │       ├── utils/
 │       ├── docker-compose.yml
 │       └── README.md
+├── assessment03/
+│   └── RabbitMQ_Ecommerce/
+│       ├── cmd/
+│       ├── frontend/
+│       ├── microservices/
+│       ├── migrations/
+│       ├── scripts/
+│       ├── utils/
+│       ├── docker-compose.yml
+│       └── README.md
 └── README.md
 ```
 
@@ -91,7 +112,7 @@ Distributed-Systems/
 Escolha o trabalho e siga seu README. Execute os comandos na pasta do projeto
 correspondente, não na raiz deste repositório.
 
-No Trabalho 02, o inicializador local usa PostgreSQL no Docker e RabbitMQ
+Nos Trabalhos 02 e 03, o inicializador local usa PostgreSQL no Docker e RabbitMQ
 nativo do Windows. Não abra simultaneamente os brokers nativo e Docker nas
 mesmas portas. Dependências, migrations, chaves e segredos devem ser preparados
 conforme as instruções do projeto.
